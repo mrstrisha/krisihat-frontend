@@ -1,17 +1,14 @@
-import Hero from '@/component/Hero';
-import Navbar from '../component/Navbar';
+import SiteChrome from '@/component/SiteChrome';
 import HeroSection from '@/component/HeroSection';
+import HomeSections from '@/component/HomeSections';
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-white text-white">
-   
-    <Navbar />
-    {/* <Hero></Hero> */}
-    <HeroSection></HeroSection>
-    </main>
+    <SiteChrome>
+      <main>
+        <HeroSection />
+        <HomeSections />
+      </main>
+    </SiteChrome>
   );
 }
-  
-
-

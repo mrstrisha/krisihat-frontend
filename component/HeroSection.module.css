@@ -1,13 +1,20 @@
 .wrap :where(*),.wrap{box-sizing:border-box;margin:0;padding:0}
 .wrap{container-type:inline-size}
 .hero{position:relative;width:100%;aspect-ratio:612/394;overflow:hidden;color:#FEEBCD;font-family:var(--font-sans),sans-serif;
-  background:linear-gradient(to bottom,rgba(0,0,0,.35),rgba(0,0,0,0) 35%),#0C3020}
-.hero h1{position:absolute;left:5.72%;top:6.6%;font-size:4.6cqw;line-height:1.18;white-space:nowrap}
-.btn{position:absolute;left:5.72%;top:25.1%;width:16.4cqw;height:5.4cqw;display:flex;align-items:center;justify-content:center;gap:.9cqw;
+  background:linear-gradient(to bottom,rgba(0,0,0,.45),rgba(0,0,0,0) 35%),#0C3020}
+.kicker{position:absolute;left:5.72%;top:4.2%;font-size:1.1cqw;letter-spacing:.18em;text-transform:uppercase;color:#f3d27a}
+.hero h1{position:absolute;left:5.72%;top:7.5%;font-size:4.25cqw;line-height:1.12;white-space:normal;max-width:52%}
+.sub{position:absolute;left:5.72%;top:29.2%;max-width:36%;font-size:1.35cqw;line-height:1.5;color:#f7ecd2}
+.actions{position:absolute;left:5.72%;top:36.5%;display:flex;gap:1.2cqw;align-items:center}
+.btn{width:16.4cqw;height:5.4cqw;display:flex;align-items:center;justify-content:center;gap:.9cqw;
   background:#000;color:#FFFF;text-decoration:none;font:1.7cqw var(--font-serif),serif}
 .btn span{display:grid;place-items:center;width:2.6cqw;height:2.6cqw;background:#1f1f1f;font-family:sans-serif;transition:transform .25s}
 .btn:hover span{transform:translateX(.4cqw)}
-.btn:focus-visible{outline:2px solid #FEEBCD;outline-offset:3px}
+.btn:focus-visible,.btnAlt:focus-visible{outline:2px solid #FEEBCD;outline-offset:3px}
+.btnAlt{width:16.4cqw;height:5.4cqw;display:flex;align-items:center;justify-content:center;gap:.9cqw;
+  background:#D0840A;color:#1a1200;text-decoration:none;font:1.7cqw var(--font-serif),serif;font-weight:700}
+.btnAlt span{display:grid;place-items:center;width:2.6cqw;height:2.6cqw;background:rgba(0,0,0,.12);font-family:sans-serif;transition:transform .25s}
+.btnAlt:hover span{transform:translate(.3cqw,-.3cqw)}
 .info{position:absolute;left:63.6%;top:12%;width:31.5%;font-size:1.34cqw;line-height:1.22}
 .info p{position:absolute;top:0;left:0;width:100%}
 .rule{position:absolute;left:0;width:83%;height:1.2cqw;display:flex;align-items:center}
@@ -30,11 +37,14 @@
 
 @media (max-width:700px){
   .hero{aspect-ratio:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:32px 24px}
-  .hero h1,.btn,.info,.info p,.frame{position:static}
-  .hero h1,.btn,.info{grid-column:1/-1}
-  .hero h1{font-size:8.4cqw}
-  .btn{width:150px;height:48px;font-size:16px;gap:10px}
-  .btn span{width:24px;height:24px}
+  .hero h1,.btn,.btnAlt,.actions,.info,.info p,.frame,.sub,.kicker{position:static}
+  .hero h1,.actions,.info,.sub,.kicker{grid-column:1/-1}
+  .kicker{font-size:12px}
+  .hero h1{font-size:9cqw;max-width:none}
+  .sub{max-width:none;font-size:15px;line-height:1.6}
+  .actions{display:flex;gap:10px;flex-wrap:wrap}
+  .btn,.btnAlt{width:170px;height:48px;font-size:16px;gap:10px}
+  .btn span,.btnAlt span{width:24px;height:24px}
   .info{width:100%;font-size:15px;line-height:1.5;margin:8px 0}
   .rule{display:none}
   .frame{width:100%;height:48cqw}

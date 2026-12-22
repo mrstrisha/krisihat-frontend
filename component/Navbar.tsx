@@ -8,7 +8,7 @@ import Image from "next/image";
 
 const navLinks = [
   { name: "Home", href: "/" },
-  { name: "Harvest Batches", href: "/harvest-batches" },
+  { name: "Harvest Batches", href: "/batches" },
   { name: "Ai Assistant", href: "/ai-assistant" },
   { name: "About", href: "/about" },
 ];
@@ -18,8 +18,8 @@ const slide: Transition = { type: "spring", stiffness: 400, damping: 32 };
 export default function Navbar() {
   const pathname = usePathname(); // ekhon kon page e achi
 
-  // Log in page e na thakle orange ta Sign Up e thakbe
-  const activeAuth = pathname === "/login" ? "/login" : "/signup";
+  // Login page e na thakle orange ta Register e thakbe
+  const activeAuth = pathname === "/login" ? "/login" : "/register";
 
   return (
     <MotionConfig transition={slide} reducedMotion="user">
@@ -27,35 +27,31 @@ export default function Navbar() {
         <nav className="flex min-h-[88px] flex-wrap items-center justify-between gap-y-3 px-4 py-3 md:px-12">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3">
-            {/* Logo-r jayga. PNG ta public/logo.png e rekhe nicher line ta on korben */}
-            <div className="h-[52px] w-[52px] shrink-0">
-              {/* <Image src="/logo.png" alt="KrishiHaat logo" width={52} height={52} /> */}
-            </div>
             <Image
-  src="/krishihat-logo.png"
-  alt="KrishiRhat Logo"
-  width={50}
-  height={50}
-/>
-            <span className="text-2xl md:text-3xl">KrishiHaat</span>
+              src="/krishihat-logo.png"
+              alt="KrishiHaat logo"
+              width={36}
+              height={36}
+              priority
+            />
+            <span className="text-[36px] font-bold leading-none">KrishiHaat</span>
           </Link>
 
           {/* Majher link gula (mobile e niche chole jabe) */}
-          <ul className="order-3 flex w-full items-center gap-1 overflow-x-auto md:order-none md:w-auto lg:gap-5">
+          <ul className="order-3 flex w-full items-center gap-1 overflow-x-auto md:order-none md:w-auto lg:gap-3">
             {navLinks.map((link) => {
-              const active = pathname === link.href;
+              const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
               return (
                 <li key={link.href}>
                   <Link
                     href={link.href}
                     aria-current={active ? "page" : undefined}
-                    className="relative block whitespace-nowrap rounded-lg px-5 py-2 text-base lg:text-lg"
+                    className="relative block whitespace-nowrap rounded-md px-4 py-2 text-[20px] font-semibold"
                   >
-                    {/* Sobuj background, click korle slide kore */}
                     {active && (
                       <motion.span
                         layoutId="nav-pill"
-                        className="absolute inset-0 rounded-lg bg-[#0f2a1d]"
+                        className="absolute inset-0 rounded-md bg-[#0C3020]"
                       />
                     )}
                     <span className="relative">{link.name}</span>
@@ -65,22 +61,21 @@ export default function Navbar() {
             })}
           </ul>
 
-          {/* Log in & Sign Up */}
-          <div className="flex items-center gap-3">
+          {/* Login & Register */}
+          <div className="flex items-center gap-2">
             {[
-              { name: "Log in", href: "/login" },
-              { name: "Sign Up", href: "/signup" },
+              { name: "Login", href: "/login" },
+              { name: "Register", href: "/register" },
             ].map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="relative block whitespace-nowrap rounded-md px-6 py-2.5 text-sm"
+                className="relative block whitespace-nowrap rounded-md px-5 py-2 text-[20px] font-semibold"
               >
-                {/* Orange background, Log in <-> Sign Up e move kore */}
                 {activeAuth === item.href && (
                   <motion.span
                     layoutId="auth-pill"
-                    className="absolute inset-0 rounded-md bg-[#d4870f]"
+                    className="absolute inset-0 rounded-md bg-[#D0840A]"
                   />
                 )}
                 <span className="relative">{item.name}</span>
