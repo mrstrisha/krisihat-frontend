@@ -70,7 +70,7 @@ export default function HomeSections() {
                   </div>
                   <div className="mt-6 flex items-center justify-between gap-4">
                     <p className="text-sm text-[#4b5a43]">Min. order {batch.minOrderKg} kg</p>
-                    <Link href="/batches" className="inline-flex items-center rounded-md bg-[#D0840A] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110">
+                    <Link href={`/batches/${batch.id}`} className="inline-flex items-center rounded-md bg-[#D0840A] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110">
                       View Details
                     </Link>
                   </div>
