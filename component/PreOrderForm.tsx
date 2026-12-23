@@ -1,11 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
+import { useAuth } from './AuthProvider';
+import { useToast } from './ToastProvider';
 
-type OrderRes = { data: { _id: string; tranId: string } };
-type PayRes = { data?: unknown; redirect?: string };
+type OrderRes = { data: { _id: string; tranId: string }; GatewayPageURL: string };
 
 export default function PreOrderForm({
   batchId,
@@ -20,11 +21,12 @@ export default function PreOrderForm({
   availableKg: number;
   deliveryCharge: number;
 }) {
-  const router = useRouter();
+  const { user } = useAuth();
+  const { toast } = useToast();
   const [qty, setQty] = useState(minOrderKg);
-  const [phone, setPhone] = useState('+8801700000003');
-  const [district, setDistrict] = useState('Dhaka');
-  const [address, setAddress] = useState('Dhanmondi, Dhaka');
+  const [phone, setPhone] = useState(user?.phone || '+8801700000003');
+  const [district, setDistrict] = useState(user?.district || 'Dhaka');
+  const [address, setAddress] = useState(user?.address || 'Dhanmondi, Dhaka');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const safeQty = Number.isFinite(qty) ? qty : 0;
@@ -37,68 +39,80 @@ export default function PreOrderForm({
 
   const invalid = !Number.isInteger(safeQty) || safeQty < minOrderKg || safeQty > availableKg;
 
-  const submit = async (payAction: 'success' | 'fail' | 'cancel') => {
+  if (!user) {
+    return (
+      <div className="rounded-3xl border border-[#d9dccf] bg-white p-6 shadow-sm">
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#8a5a00]">Pre-order Now</p>
+        <h2 className="mt-2 text-2xl font-bold text-[#18210f]">Login to reserve</h2>
+        <p className="mt-3 leading-7 text-[#4b5a43]">
+          Sign in as a buyer to pre-order this harvest and pay securely with SSLCommerz.
+        </p>
+        <Link href={`/login?next=/batches/${batchId}`} className="mt-5 inline-block rounded-xl bg-[#D0840A] px-5 py-3 font-semibold text-white hover:brightness-110">
+          Login / Register
+        </Link>
+      </div>
+    );
+  }
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
     setError('');
     setLoading(true);
     try {
-      const orderRes = await api.post<OrderRes>('/api/orders', {
-        batch: batchId,
-        buyerName: 'Demo Buyer',
-        buyerEmail: 'buyer@krishihaat.com',
-        phone,
-        district,
-        address,
+      const res = await api.post<OrderRes>('/api/orders', {
+        batchId,
+        buyerName: user.name,
+        buyerPhone: phone,
+        deliveryDistrict: district,
+        deliveryAddress: address,
         quantityKg: safeQty,
       });
-      const order = orderRes.data;
-      const payRes = await api.post<PayRes>(`/api/payments/mock/${order._id}`, { action: payAction });
-      const redirect = payRes.redirect || (payAction === 'success'
-        ? `/payment/success?orderId=${order._id}&tranId=${order.tranId}`
-        : payAction === 'fail' ? `/payment/fail?orderId=${order._id}` : `/payment/cancel?orderId=${order._id}`);
-      router.push(redirect);
-      router.refresh();
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : 'Failed to place order');
+      toast('Order created! Redirecting to SSLCommerz...', 'success');
+      window.location.assign(res.GatewayPageURL);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to place order';
+      setError(msg);
+      toast(msg, 'error');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="rounded-3xl border border-[#d9dccf] bg-white p-6 shadow-sm">
+    <form onSubmit={submit} className="rounded-3xl border border-[#d9dccf] bg-white p-6 shadow-sm">
       <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#8a5a00]">Pre-order Now</p>
       <h2 className="mt-2 text-2xl font-bold text-[#18210f]">Reserve this harvest</h2>
       <p className="mt-2 text-sm leading-6 text-[#4b5a43]">
-        Demo mode (login skipped): order is placed as Demo Buyer and payment is simulated.
+        Your quantity and total are verified on the server. Payment is handled by SSLCommerz sandbox.
       </p>
 
       <div className="mt-6 space-y-4">
         <label className="block">
-          <span className="mb-2 block text-sm font-medium text-[#18210f]">Name (demo account)</span>
-          <input readOnly value="Demo Buyer" className="w-full rounded-xl border border-[#e7e2d5] bg-[#faf7f0] px-4 py-3 text-[#6a7563]" />
+          <span className="mb-2 block text-sm font-medium text-[#18210f]">Name</span>
+          <input readOnly value={user.name} className="w-full rounded-xl border border-[#e7e2d5] bg-[#faf7f0] px-4 py-3 text-[#6a7563]" />
         </label>
         <label className="block">
-          <span className="mb-2 block text-sm font-medium text-[#18210f]">Email (demo account)</span>
-          <input readOnly value="buyer@krishihaat.com" className="w-full rounded-xl border border-[#e7e2d5] bg-[#faf7f0] px-4 py-3 text-[#6a7563]" />
+          <span className="mb-2 block text-sm font-medium text-[#18210f]">Email</span>
+          <input readOnly value={user.email} className="w-full rounded-xl border border-[#e7e2d5] bg-[#faf7f0] px-4 py-3 text-[#6a7563]" />
         </label>
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-[#18210f]">Phone</span>
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+8801..." className="w-full rounded-xl border border-[#d9dccf] px-4 py-3 outline-none focus:border-[#0C3020]" />
+          <input required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+8801..." className="w-full rounded-xl border border-[#d9dccf] px-4 py-3 outline-none focus:border-[#0C3020]" />
         </label>
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-[#18210f]">Delivery District</span>
           <select value={district} onChange={(e) => setDistrict(e.target.value)} className="w-full rounded-xl border border-[#d9dccf] px-4 py-3 outline-none focus:border-[#0C3020]">
-            <option>Dhaka</option><option>Rajshahi</option><option>Chattogram</option><option>Khulna</option><option>Sylhet</option><option>Dinajpur</option><option>Pabna</option><option>Satkhira</option><option>Jessore</option><option>Bogra</option>
+            {['Dhaka', 'Rajshahi', 'Chattogram', 'Khulna', 'Sylhet', 'Dinajpur', 'Pabna', 'Satkhira', 'Jessore', 'Bogra', 'Cumilla', 'Mymensingh'].map((d) => <option key={d}>{d}</option>)}
           </select>
         </label>
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-[#18210f]">Delivery Address</span>
-          <textarea rows={3} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="House, road, area..." className="w-full rounded-xl border border-[#d9dccf] px-4 py-3 outline-none focus:border-[#0C3020]" />
+          <textarea required rows={3} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="House, road, area..." className="w-full rounded-xl border border-[#d9dccf] px-4 py-3 outline-none focus:border-[#0C3020]" />
         </label>
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-[#18210f]">Quantity (kg)</span>
           <input type="number" min={minOrderKg} max={availableKg} step={1} value={qty} onChange={(e) => setQty(Number(e.target.value))} className="w-full rounded-xl border border-[#d9dccf] px-4 py-3 outline-none focus:border-[#0C3020]" />
-          <span className="mt-2 block text-xs text-[#6a7563]">Min {minOrderKg} kg · Max {availableKg} kg (whole number)</span>
+          <span className="mt-2 block text-xs text-[#6a7563]">Min {minOrderKg} kg - Max {availableKg} kg (whole number)</span>
         </label>
 
         <div className="rounded-2xl bg-[#faf7f0] p-4 text-sm text-[#18210f]">
@@ -110,17 +124,15 @@ export default function PreOrderForm({
         </div>
 
         {invalid && <p className="text-sm text-[#b45309]">Enter a whole number between {minOrderKg} and {availableKg} kg.</p>}
-        {error && <p className="text-sm text-red-700">{error}</p>}
+        {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
-        <button type="button" disabled={invalid || loading} onClick={() => submit('success')} className="w-full rounded-xl bg-[#D0840A] px-5 py-3 font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
-          {loading ? 'Processing...' : 'Pay Now (Mock Success)'}
+        <button type="submit" disabled={invalid || loading} className="w-full rounded-xl bg-[#D0840A] px-5 py-3 font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
+          {loading ? 'Redirecting to SSLCommerz...' : 'Pay Now with SSLCommerz'}
         </button>
-        <div className="grid grid-cols-2 gap-3">
-          <button type="button" disabled={invalid || loading} onClick={() => submit('fail')} className="rounded-xl border border-[#e7c9c9] px-4 py-3 text-sm font-semibold text-[#9a2c2c] disabled:opacity-50">Simulate Fail</button>
-          <button type="button" disabled={invalid || loading} onClick={() => submit('cancel')} className="rounded-xl border border-[#ecd9a8] px-4 py-3 text-sm font-semibold text-[#8a5a00] disabled:opacity-50">Simulate Cancel</button>
-        </div>
-        <p className="text-xs text-[#6a7563]">Server calculates total and creates a pending order, then mock payment confirms/fails it (SSLCommerz can be plugged in later).</p>
+        <p className="text-xs text-[#6a7563]">
+          After successful payment, the server validates the SSLCommerz transaction and atomically reserves your kg so the batch can never be oversold.
+        </p>
       </div>
-    </div>
+    </form>
   );
 }

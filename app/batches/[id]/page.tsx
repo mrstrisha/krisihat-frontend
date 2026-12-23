@@ -135,11 +135,11 @@ export default async function BatchDetailsPage({ params }: { params: Promise<{ i
                 <h3 className="text-xl font-semibold text-[#F4D58D]">How pre-order works</h3>
                 <ul className="mt-4 space-y-3 text-sm leading-7 text-[#d7e6d8]">
                   <li>1. Choose quantity (kg) and place your pre-order.</li>
-                  <li>2. Pay securely (mock payment in demo mode).</li>
-                  <li>3. Order is confirmed after successful payment.</li>
+                  <li>2. Pay securely through SSLCommerz sandbox.</li>
+                  <li>3. Server validates payment and atomically reserves your quantity.</li>
                   <li>4. Operator dispatches after harvest and delivers to you.</li>
                 </ul>
-                <p className="mt-4 text-xs text-[#c9d8ca]">Login/signup is skipped for now, so this demo uses a default buyer account.</p>
+                <p className="mt-4 text-xs text-[#c9d8ca]">Your quantity is reserved only after a validated payment, so batches are never oversold.</p>
               </div>
             </div>
           </div>
