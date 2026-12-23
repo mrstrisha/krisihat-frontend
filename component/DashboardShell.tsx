@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from './AuthProvider';
 import { useToast } from './ToastProvider';
 
@@ -24,6 +24,7 @@ export default function DashboardShell({
   const { user, logout } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
+  const pathname = usePathname();
 
   const handleLogout = async () => {
     await logout();
@@ -60,15 +61,26 @@ export default function DashboardShell({
         <aside className="rounded-2xl border border-[#d9dccf] bg-white p-4 shadow-sm">
           <p className="px-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#8a5a00]">Dashboard Menu</p>
           <nav className="mt-4 space-y-1">
-            {navItems.map((item) => (
-              <Link
-                key={item.href + item.label}
-                href={item.href}
-                className="block rounded-xl px-3 py-3 text-sm font-medium text-[#18210f] transition hover:bg-[#f3eee2] hover:text-[#0C3020]"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {navItems.map((item) => {
+              const active =
+                item.href === '/dashboard/profile'
+                  ? pathname === item.href
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href + item.label}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`block rounded-xl px-3 py-3 text-sm font-medium transition ${
+                    active
+                      ? 'bg-[#0C3020] text-white'
+                      : 'text-[#18210f] hover:bg-[#f3eee2] hover:text-[#0C3020]'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
           <div className="mt-6 rounded-xl bg-[#0C3020] p-4 text-sm text-[#d7e6d8]">
             <p className="font-semibold text-white">Role: {role}</p>
