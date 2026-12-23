@@ -2,10 +2,11 @@
 .wrap{container-type:inline-size}
 .hero{position:relative;width:100%;aspect-ratio:612/394;overflow:hidden;color:#FEEBCD;font-family:var(--font-sans),sans-serif;
   background:linear-gradient(to bottom,rgba(0,0,0,.45),rgba(0,0,0,0) 35%),#0C3020}
-.kicker{position:absolute;left:5.72%;top:4.2%;font-size:1.1cqw;letter-spacing:.18em;text-transform:uppercase;color:#f3d27a}
-.hero h1{position:absolute;left:5.72%;top:7.5%;font-size:28px;line-height:1.12;white-space:normal;max-width:52%}
-.sub{position:absolute;left:5.72%;top:29.2%;max-width:36%;font-size:1.35cqw;line-height:1.5;color:#f7ecd2}
-.actions{position:absolute;left:5.72%;top:36.5%;display:flex;gap:1cqw;align-items:center}
+.copy{position:absolute;left:5.72%;top:4.2%;width:55%;display:flex;flex-direction:column;align-items:flex-start}
+.kicker{font-size:1.1cqw;letter-spacing:.18em;text-transform:uppercase;color:#f3d27a}
+.hero h1{font-size:28px;line-height:1.12;white-space:normal;margin-top:1.6cqw}
+.sub{max-width:66%;font-size:1.35cqw;line-height:1.5;color:#f7ecd2;margin-top:2cqw}
+.actions{display:flex;gap:1cqw;align-items:center;margin-top:2.4cqw}
 .btn{width:12.8cqw;height:4.2cqw;display:flex;align-items:center;justify-content:center;gap:.7cqw;border-radius:6px;
   background:#000;color:#FFFF;text-decoration:none;font:1.25cqw var(--font-serif),serif}
 .btn span{display:grid;place-items:center;width:2cqw;height:2cqw;background:#1f1f1f;font-family:sans-serif;transition:transform .25s}
@@ -37,12 +38,13 @@
 
 @media (max-width:700px){
   .hero{aspect-ratio:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:32px 24px}
+  .copy{position:static;display:contents}
   .hero h1,.btn,.btnAlt,.actions,.info,.info p,.frame,.sub,.kicker{position:static}
   .hero h1,.actions,.info,.sub,.kicker{grid-column:1/-1}
   .kicker{font-size:12px}
-  .hero h1{font-size:28px;max-width:none}
-  .sub{max-width:none;font-size:15px;line-height:1.6}
-  .actions{display:flex;gap:10px;flex-wrap:wrap}
+  .hero h1{font-size:28px;max-width:none;margin-top:0}
+  .sub{max-width:none;font-size:15px;line-height:1.6;margin-top:0}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:0}
   .btn,.btnAlt{width:150px;height:40px;font-size:13px;gap:8px;border-radius:6px}
   .btn span,.btnAlt span{width:20px;height:20px}
   .info{width:100%;font-size:15px;line-height:1.5;margin:8px 0}

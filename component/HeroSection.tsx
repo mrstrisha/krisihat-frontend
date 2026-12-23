@@ -22,24 +22,26 @@ export default function HeroSection() {
   return (
     <div className={`${styles.wrap} ${sans.variable} ${serif.variable}`}>
       <section className={styles.hero}>
-        <p className={styles.kicker}>Farm-to-Home Harvest Pre-Order</p>
-        <h1>
-          Pre-order This Season&apos;s
-          <br />
-          Harvest, Straight From
-          <br />
-          the Farmer.
-        </h1>
-        <p className={styles.sub}>
-          Fresh produce, fair price, real traceability. Reserve your harvest before it is picked.
-        </p>
-        <div className={styles.actions}>
-          <Link className={styles.btn} href="/batches">
-            Browse Harvests <span aria-hidden="true">→</span>
-          </Link>
-          <Link className={styles.btnAlt} href="/register">
-            Sell Your Harvest <span aria-hidden="true">↗</span>
-          </Link>
+        <div className={styles.copy}>
+          <p className={styles.kicker}>Farm-to-Home Harvest Pre-Order</p>
+          <h1>
+            Pre-order This Season&apos;s
+            <br />
+            Harvest, Straight From
+            <br />
+            the Farmer.
+          </h1>
+          <p className={styles.sub}>
+            Fresh produce, fair price, real traceability. Reserve your harvest before it is picked.
+          </p>
+          <div className={styles.actions}>
+            <Link className={styles.btn} href="/batches">
+              Browse Harvests <span aria-hidden="true">→</span>
+            </Link>
+            <Link className={styles.btnAlt} href="/register">
+              Sell Your Harvest <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
         </div>
         <div className={styles.info}>
           <div className={`${styles.rule} ${styles.top}`}><i /><b /></div>
