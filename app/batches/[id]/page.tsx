@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -36,7 +37,19 @@ async function getBatch(id: string): Promise<Batch | null> {
 }
 
 function formatDate(value: string) {
-  return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Date to be announced';
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const batch = await getBatch(id);
+  if (!batch) return { title: 'Batch not found | KrishiHaat' };
+  return {
+    title: `${batch.title} | KrishiHaat`,
+    description: `${batch.cropName} from ${batch.district}, ${batch.farmName}. BDT ${batch.pricePerKg}/kg, ${batch.availableKg} kg available.`,
+  };
 }
 
 export default async function BatchDetailsPage({ params }: { params: Promise<{ id: string }> }) {
