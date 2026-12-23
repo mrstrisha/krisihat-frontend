@@ -1,4 +1,8 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import DashboardShell from '@/component/DashboardShell';
+import { api } from '@/lib/api';
 
 const nav = [
   { label: 'Overview', href: '/dashboard/user' },
@@ -7,14 +11,29 @@ const nav = [
   { label: 'Profile', href: '/dashboard/profile' },
 ];
 
-const stats = [
-  { label: 'Total Orders', value: '12' },
-  { label: 'Active Orders', value: '4' },
-  { label: 'Total Kg Purchased', value: '86 kg' },
-  { label: 'Total Spent', value: 'BDT 14,320' },
-];
+type Order = { quantityKg: number; totalAmount: number; orderStatus: string; paymentStatus: string };
 
 export default function UserDashboard() {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api.get<{ data: Order[] }>('/api/profile/my-orders')
+      .then((r) => setOrders(r.data || []))
+      .catch((e) => setError(e.message || 'Failed to load dashboard'));
+  }, []);
+
+  const totalOrders = orders.length;
+  const activeOrders = orders.filter((o) => ['pending', 'confirmed', 'dispatched'].includes(o.orderStatus)).length;
+  const totalKg = orders.filter((o) => o.paymentStatus === 'paid').reduce((s, o) => s + o.quantityKg, 0);
+  const totalSpent = orders.filter((o) => o.paymentStatus === 'paid').reduce((s, o) => s + o.totalAmount, 0);
+  const stats = [
+    { label: 'Total Orders', value: String(totalOrders) },
+    { label: 'Active Orders', value: String(activeOrders) },
+    { label: 'Total Kg Purchased', value: `${totalKg} kg` },
+    { label: 'Total Spent', value: `BDT ${totalSpent.toLocaleString()}` },
+  ];
+
   return (
     <DashboardShell
       role="User"
@@ -22,6 +41,7 @@ export default function UserDashboard() {
       subtitle="Track your pre-orders, payment status, and harvest deliveries from one place."
       navItems={nav}
     >
+      {error && <p className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}. Make sure backend is running and seeded.</p>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="rounded-2xl border border-[#d9dccf] bg-white p-5 shadow-sm">

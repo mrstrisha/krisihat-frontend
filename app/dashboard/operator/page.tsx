@@ -1,4 +1,7 @@
+'use client';
+import { useEffect, useState } from 'react';
 import DashboardShell from '@/component/DashboardShell';
+import { api } from '@/lib/api';
 
 const nav = [
   { label: 'Overview', href: '/dashboard/operator' },
@@ -7,31 +10,22 @@ const nav = [
   { label: 'Profile', href: '/dashboard/profile' },
 ];
 
-const stats = [
-  { label: 'Total Batches', value: '8' },
-  { label: 'Open Batches', value: '3' },
-  { label: 'Total Kg Sold', value: '1,240 kg' },
-  { label: 'Total Revenue', value: 'BDT 186,400' },
-];
+type Stats = { totalBatches: number; openBatches: number; totalKgSold: number; totalRevenue: number };
 
 export default function OperatorDashboard() {
+  const [stats, setStats] = useState<Stats | null>(null);
+  useEffect(() => { api.get<{data:Stats}>('/api/operator/stats').then(r=>setStats(r.data)).catch(()=>{}); }, []);
+  const cards = [
+    { label: 'Total Batches', value: stats?.totalBatches ?? '…' },
+    { label: 'Open Batches', value: stats?.openBatches ?? '…' },
+    { label: 'Total Kg Sold', value: stats ? `${stats.totalKgSold} kg` : '…' },
+    { label: 'Total Revenue', value: stats ? `BDT ${Number(stats.totalRevenue).toLocaleString()}` : '…' },
+  ];
   return (
-    <DashboardShell
-      role="Operator"
-      title="Operator Overview"
-      subtitle="Manage your harvest batches, track sold quantity, and handle buyer orders from your farm dashboard."
-      navItems={nav}
-    >
-      <div className="mb-6 rounded-2xl border border-[#f0d48a] bg-[#fff8df] p-4 text-sm text-[#7a5600]">
-        Verification note: new operators see a “waiting for admin verification” banner here until approved.
-      </div>
+    <DashboardShell role="Operator" title="Operator Overview" subtitle="Manage your harvest batches, track sold quantity, and handle buyer orders from your farm dashboard." navItems={nav}>
+      <div className="mb-6 rounded-2xl border border-[#f0d48a] bg-[#fff8df] p-4 text-sm text-[#7a5600]">Demo mode: logged in as Demo Operator (operator@krishihaat.com). Login/verification flow can be connected later.</div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((s) => (
-          <div key={s.label} className="rounded-2xl border border-[#d9dccf] bg-white p-5 shadow-sm">
-            <p className="text-sm text-[#4b5a43]">{s.label}</p>
-            <p className="mt-3 text-3xl font-bold text-[#0C3020]">{s.value}</p>
-          </div>
-        ))}
+        {cards.map((s) => (<div key={s.label} className="rounded-2xl border border-[#d9dccf] bg-white p-5 shadow-sm"><p className="text-sm text-[#4b5a43]">{s.label}</p><p className="mt-3 text-3xl font-bold text-[#0C3020]">{s.value}</p></div>))}
       </div>
       <div className="mt-6 rounded-2xl border border-[#d9dccf] bg-white p-6 shadow-sm">
         <h2 className="text-xl font-semibold">What you can do here</h2>

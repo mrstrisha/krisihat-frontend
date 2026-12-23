@@ -3,19 +3,45 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import SiteChrome from '@/component/SiteChrome';
 import PreOrderForm from '@/component/PreOrderForm';
-import { openBatches } from '@/lib/data';
+import { API_BASE } from '@/lib/api';
+
+type Batch = {
+  _id: string;
+  title: string;
+  cropName: string;
+  category: string;
+  image: string;
+  district: string;
+  harvestDate: string;
+  pricePerKg: number;
+  availableKg: number;
+  totalKg: number;
+  minOrderKg: number;
+  deliveryCharge: number;
+  farmName: string;
+  operatorName: string;
+  status: 'open' | 'dispatched' | 'delivered' | 'cancelled';
+  description: string;
+};
+
+async function getBatch(id: string): Promise<Batch | null> {
+  try {
+    const res = await fetch(`${API_BASE}/api/batches/${id}`, { cache: 'no-store' });
+    if (!res.ok) return null;
+    const json = await res.json();
+    return json.data || null;
+  } catch {
+    return null;
+  }
+}
 
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-export default async function BatchDetailsPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function BatchDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const batch = openBatches.find((b) => b.id === id);
+  const batch = await getBatch(id);
   if (!batch) notFound();
 
   const soldKg = batch.totalKg - batch.availableKg;
@@ -40,7 +66,7 @@ export default async function BatchDetailsPage({
             <div>
               <div className="overflow-hidden rounded-3xl border border-[#d9dccf] bg-white shadow-sm">
                 <div className="relative h-[320px] w-full bg-[#e8efe3] md:h-[480px]">
-                  <Image src={batch.image} alt={batch.title} fill className="object-cover" sizes="(max-width: 1280px) 100vw, 60vw" priority />
+                  <Image src={batch.image || '/Frame01.png'} alt={batch.title} fill className="object-cover" sizes="(max-width: 1280px) 100vw, 60vw" priority />
                   <div className="absolute left-4 top-4 flex gap-2">
                     <span className="rounded-full bg-[#0C3020] px-3 py-1 text-xs font-semibold text-white">{batch.category}</span>
                     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${canOrder ? 'bg-[#D0840A] text-white' : 'bg-[#7a2e2e] text-white'}`}>
@@ -97,6 +123,7 @@ export default async function BatchDetailsPage({
                 </div>
               ) : (
                 <PreOrderForm
+                  batchId={batch._id}
                   pricePerKg={batch.pricePerKg}
                   minOrderKg={batch.minOrderKg}
                   availableKg={batch.availableKg}
@@ -108,11 +135,11 @@ export default async function BatchDetailsPage({
                 <h3 className="text-xl font-semibold text-[#F4D58D]">How pre-order works</h3>
                 <ul className="mt-4 space-y-3 text-sm leading-7 text-[#d7e6d8]">
                   <li>1. Choose quantity (kg) and place your pre-order.</li>
-                  <li>2. Pay securely with SSLCommerz.</li>
-                  <li>3. Order is confirmed after payment validation.</li>
+                  <li>2. Pay securely (mock payment in demo mode).</li>
+                  <li>3. Order is confirmed after successful payment.</li>
                   <li>4. Operator dispatches after harvest and delivers to you.</li>
                 </ul>
-                <p className="mt-4 text-xs text-[#c9d8ca]">Logged-out buyers will be redirected to login before ordering (when auth is connected).</p>
+                <p className="mt-4 text-xs text-[#c9d8ca]">Login/signup is skipped for now, so this demo uses a default buyer account.</p>
               </div>
             </div>
           </div>
