@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KrishiHaat — Frontend
 
-## Getting Started
+Next.js (App Router) client for **KrishiHaat**, a Bangladesh farm-to-home harvest pre-order marketplace.
 
-First, run the development server:
+## Features
+
+- Public home, harvest catalog (`/batches`), batch details, about, and AI assistant pages.
+- BetterAuth email/password and Google sign-in/sign-up (`/login`, `/register`); the session cookie is exchanged for a short-lived JWT used by the Express API.
+- Role-based protected dashboards:
+  - `/dashboard/user` — buyer overview, orders, SSLCommerz payment history, profile.
+  - `/dashboard/operator` — overview, add batch, my batches, batch status flow (open → dispatched → delivered), buyer orders per batch.
+  - `/dashboard/admin` — analytics with aggregation charts, crops CRUD, operator verification, all batches, transactions.
+- Server-side search, category/district filter, sorting, and 9-per-page pagination on `/batches`.
+- Pre-order form with quantity/price calculation and SSLCommerz sandbox redirect; no overselling (quantity is reserved only after server-side payment validation).
+- Gemini-powered harvest assistant and operator batch description generator (server-side key only).
+- Toasts, loading, error, not-found, and empty states across the app.
+
+## Setup
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set `NEXT_PUBLIC_API_URL` to the running backend URL (default `http://localhost:5000`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The backend repo must be running and seeded (`POST http://localhost:5000/api/seed`) for live crops, batches, orders, and demo logins.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Demo accounts (after seeding)
 
-## Learn More
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@krishihaat.com` | `Admin@123` |
+| Verified operator | `operator@krishihaat.com` | `Operator@123` |
+| Buyer | `buyer@krishihaat.com` | `Buyer@123` |
 
-To learn more about Next.js, take a look at the following resources:
+## Deployment (Vercel)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Import this repo into Vercel (framework: Next.js).
+2. Add environment variable `NEXT_PUBLIC_API_URL` pointing to the deployed backend.
+3. Ensure the backend sets `CLIENT_URL` and BetterAuth `trustedOrigins` to the deployed frontend URL.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+No API secrets are stored in this frontend; credentials stay in the backend environment.
