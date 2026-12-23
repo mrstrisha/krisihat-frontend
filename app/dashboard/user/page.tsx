@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import DashboardShell from '@/component/DashboardShell';
+import ProtectedRoute from '@/component/ProtectedRoute';
+import { useAuth } from '@/component/AuthProvider';
+import { useToast } from '@/component/ToastProvider';
 import { api } from '@/lib/api';
 
 const nav = [
@@ -11,27 +14,30 @@ const nav = [
   { label: 'Profile', href: '/dashboard/profile' },
 ];
 
-type Order = { quantityKg: number; totalAmount: number; orderStatus: string; paymentStatus: string };
+type Stats = { totalOrders: number; activeOrders: number; totalKgPurchased: number; totalSpent: number };
 
-export default function UserDashboard() {
-  const [orders, setOrders] = useState<Order[]>([]);
+function UserOverview() {
+  const { refreshUser } = useAuth();
+  const { toast } = useToast();
+  const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    api.get<{ data: Order[] }>('/api/profile/my-orders')
-      .then((r) => setOrders(r.data || []))
-      .catch((e) => setError(e.message || 'Failed to load dashboard'));
-  }, []);
+    void refreshUser();
+    api.get<{ data: Stats }>('/api/user/stats')
+      .then((r) => setStats(r.data))
+      .catch((e: unknown) => {
+        const msg = e instanceof Error ? e.message : 'Failed to load dashboard';
+        setError(msg);
+        toast(msg, 'error');
+      });
+  }, [refreshUser, toast]);
 
-  const totalOrders = orders.length;
-  const activeOrders = orders.filter((o) => ['pending', 'confirmed', 'dispatched'].includes(o.orderStatus)).length;
-  const totalKg = orders.filter((o) => o.paymentStatus === 'paid').reduce((s, o) => s + o.quantityKg, 0);
-  const totalSpent = orders.filter((o) => o.paymentStatus === 'paid').reduce((s, o) => s + o.totalAmount, 0);
-  const stats = [
-    { label: 'Total Orders', value: String(totalOrders) },
-    { label: 'Active Orders', value: String(activeOrders) },
-    { label: 'Total Kg Purchased', value: `${totalKg} kg` },
-    { label: 'Total Spent', value: `BDT ${totalSpent.toLocaleString()}` },
+  const cards = [
+    { label: 'Total Orders', value: stats?.totalOrders ?? '...' },
+    { label: 'Active Orders', value: stats?.activeOrders ?? '...' },
+    { label: 'Total Kg Purchased', value: stats ? `${stats.totalKgPurchased} kg` : '...' },
+    { label: 'Total Spent', value: stats ? `BDT ${Number(stats.totalSpent).toLocaleString()}` : '...' },
   ];
 
   return (
@@ -41,9 +47,9 @@ export default function UserDashboard() {
       subtitle="Track your pre-orders, payment status, and harvest deliveries from one place."
       navItems={nav}
     >
-      {error && <p className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}. Make sure backend is running and seeded.</p>}
+      {error && <p className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((s) => (
+        {cards.map((s) => (
           <div key={s.label} className="rounded-2xl border border-[#d9dccf] bg-white p-5 shadow-sm">
             <p className="text-sm text-[#4b5a43]">{s.label}</p>
             <p className="mt-3 text-3xl font-bold text-[#0C3020]">{s.value}</p>
@@ -54,11 +60,15 @@ export default function UserDashboard() {
         <h2 className="text-xl font-semibold">What you can do here</h2>
         <ul className="mt-4 grid gap-3 text-[#4b5a43] md:grid-cols-2">
           <li className="rounded-xl bg-[#faf7f0] p-4">See all your pre-orders and their status (confirmed, dispatched, delivered).</li>
-          <li className="rounded-xl bg-[#faf7f0] p-4">Check payment history with transaction ID, method, and amount.</li>
+          <li className="rounded-xl bg-[#faf7f0] p-4">Check SSLCommerz payment history with transaction ID, method, and amount.</li>
           <li className="rounded-xl bg-[#faf7f0] p-4">Track harvest dates and delivery progress for each batch.</li>
           <li className="rounded-xl bg-[#faf7f0] p-4">Update your profile, delivery address, and contact details.</li>
         </ul>
       </div>
     </DashboardShell>
   );
+}
+
+export default function UserDashboard() {
+  return <ProtectedRoute role="user"><UserOverview /></ProtectedRoute>;
 }
