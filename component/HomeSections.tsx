@@ -25,7 +25,7 @@ function formatDate(value: string) { return new Date(value).toLocaleDateString('
 export default function HomeSections() {
   const [openBatches, setOpenBatches] = useState<Batch[]>([]);
   useEffect(() => {
-    fetch(`${API_BASE}/api/batches?status=open&sort=harvest`).then(r => r.json()).then(j => setOpenBatches((j.data || []).slice(0, 6))).catch(() => {});
+    fetch(`${API_BASE}/api/batches?status=open&sort=harvest-asc&limit=6`).then(r => r.json()).then(j => setOpenBatches((j.batches || []).slice(0, 6))).catch(() => {});
   }, []);
   return (
     <>
@@ -68,7 +68,7 @@ export default function HomeSections() {
                 </div>
               </motion.article>
             ))}
-            {openBatches.length === 0 && <div className="col-span-full rounded-2xl border border-[#d9dccf] bg-white p-8 text-[#4b5a43]">No batches loaded. Start backend and run <code className="rounded bg-[#faf7f0] px-2 py-1">POST /api/admin/seed</code>.</div>}
+            {openBatches.length === 0 && <div className="col-span-full rounded-2xl border border-[#d9dccf] bg-white p-8 text-[#4b5a43]">No batches loaded. Start backend and run <code className="rounded bg-[#faf7f0] px-2 py-1">POST /api/seed</code>.</div>}
           </div>
         </div>
       </section>
