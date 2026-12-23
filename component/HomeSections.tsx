@@ -24,8 +24,25 @@ function formatDate(value: string) { return new Date(value).toLocaleDateString('
 
 export default function HomeSections() {
   const [openBatches, setOpenBatches] = useState<Batch[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
   useEffect(() => {
-    fetch(`${API_BASE}/api/batches?status=open&sort=harvest-asc&limit=6`).then(r => r.json()).then(j => setOpenBatches((j.batches || []).slice(0, 6))).catch(() => {});
+    const controller = new AbortController();
+    fetch(`${API_BASE}/api/batches?status=open&sort=harvest-asc&limit=6`, { signal: controller.signal, cache: 'no-store' })
+      .then((r) => {
+        if (!r.ok) throw new Error('Backend is not responding');
+        return r.json();
+      })
+      .then((j) => setOpenBatches((j.batches || []).slice(0, 6)))
+      .catch((e: unknown) => {
+        if (controller.signal.aborted) return;
+        setError(e instanceof Error ? e.message : 'Could not load batches');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
   }, []);
   return (
     <>
@@ -68,7 +85,9 @@ export default function HomeSections() {
                 </div>
               </motion.article>
             ))}
-            {openBatches.length === 0 && <div className="col-span-full rounded-2xl border border-[#d9dccf] bg-white p-8 text-[#4b5a43]">No batches loaded. Start backend and run <code className="rounded bg-[#faf7f0] px-2 py-1">POST /api/seed</code>.</div>}
+            {loading && <div className="col-span-full rounded-2xl border border-[#d9dccf] bg-white p-8 text-[#4b5a43]">Loading open harvest batches...</div>}
+            {!loading && error && <div className="col-span-full rounded-2xl border border-red-200 bg-red-50 p-8 text-[#9a2c2c]">Could not load live batches ({error}). Make sure the backend is running.</div>}
+            {!loading && !error && openBatches.length === 0 && <div className="col-span-full rounded-2xl border border-[#d9dccf] bg-white p-8 text-[#4b5a43]">No open batches right now. Start the backend and run <code className="rounded bg-[#faf7f0] px-2 py-1">POST /api/seed</code> for demo data.</div>}
           </div>
         </div>
       </section>
