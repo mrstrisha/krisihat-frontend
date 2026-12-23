@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api } from '@/lib/api';
 import { useAuth } from './AuthProvider';
 import { useToast } from './ToastProvider';
@@ -29,6 +29,19 @@ export default function PreOrderForm({
   const [address, setAddress] = useState(user?.address || 'Dhanmondi, Dhaka');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  // Auth loads asynchronously, so sync delivery defaults once the session resolves.
+  useEffect(() => {
+    if (!user) return;
+    if (user.phone) setPhone(user.phone);
+    if (user.district) setDistrict(user.district);
+    if (user.address) setAddress(user.address);
+  }, [user]);
+
+  useEffect(() => {
+    setQty(minOrderKg);
+  }, [minOrderKg, batchId]);
+
   const safeQty = Number.isFinite(qty) ? qty : 0;
 
   const summary = useMemo(() => {
