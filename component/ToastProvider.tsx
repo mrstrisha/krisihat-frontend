@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 type ToastKind = 'success' | 'error' | 'info';
 type Toast = { id: number; message: string; kind: ToastKind };
@@ -17,14 +17,26 @@ export function useToast() {
 
 export default function ToastProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<Toast[]>([]);
+  const timers = useRef<number[]>([]);
+
+  useEffect(() => {
+    const pending = timers.current;
+    return () => pending.forEach((id) => window.clearTimeout(id));
+  }, []);
+
+  const dismiss = useCallback((id: number) => {
+    setItems((prev) => prev.filter((t) => t.id !== id));
+  }, []);
 
   const toast = useCallback((message: string, kind: ToastKind = 'info') => {
     const id = Date.now() + Math.floor(Math.random() * 1000);
-    setItems((prev) => [...prev, { id, message, kind }]);
-    setTimeout(() => {
-      setItems((prev) => prev.filter((t) => t.id !== id));
+    setItems((prev) => [...prev.slice(-3), { id, message, kind }]);
+    const timer = window.setTimeout(() => {
+      dismiss(id);
+      timers.current = timers.current.filter((t) => t !== timer);
     }, 4200);
-  }, []);
+    timers.current.push(timer);
+  }, [dismiss]);
 
   return (
     <ToastContext.Provider value={{ toast }}>
@@ -34,7 +46,7 @@ export default function ToastProvider({ children }: { children: React.ReactNode 
           <div
             key={t.id}
             role="status"
-            className={`pointer-events-auto rounded-xl border px-4 py-3 text-sm font-medium shadow-lg ${
+            className={`pointer-events-auto flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg ${
               t.kind === 'success'
                 ? 'border-[#0C3020] bg-[#0C3020] text-white'
                 : t.kind === 'error'
@@ -42,7 +54,15 @@ export default function ToastProvider({ children }: { children: React.ReactNode 
                 : 'border-[#d9dccf] bg-white text-[#18210f]'
             }`}
           >
-            {t.message}
+            <span>{t.message}</span>
+            <button
+              type="button"
+              onClick={() => dismiss(t.id)}
+              aria-label="Dismiss notification"
+              className="shrink-0 text-lg leading-none opacity-70 hover:opacity-100"
+            >
+              &times;
+            </button>
           </div>
         ))}
       </div>
